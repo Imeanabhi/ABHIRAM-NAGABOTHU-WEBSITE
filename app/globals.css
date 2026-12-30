@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+/* Each tone is a complete colour world. Put the class on a section or card and
+   everything inside, including the demos, takes its colours from it. */
+@layer base {
+  .tone-night {
+    color-scheme: dark;
+    --page: #0b0f1e;
+    --surface: #161c32;
+    --ink: #f1f4fa;
+    --muted: #aeb8d0;
+    --line: #2f3857;
+    --accent: #ff6a45;
+    --on-accent: #0b0f1e;
+  }
+
+  .tone-navy {
+    color-scheme: dark;
+    --page: #1c2646;
+    --surface: #2a3660;
+    --ink: #f1f4fa;
+    --muted: #bcc7e0;
+    --line: #465485;
+    --accent: #ff7f5e;
+    --on-accent: #0b0f1e;
+  }
+
+  .tone-cobalt {
+    color-scheme: dark;
+    --page: #2440c8;
+    --surface: #1c33a6;
+    --ink: #f4f6fd;
+    --muted: #d3dbfa;
+    --line: #6b82ea;
+    --accent: #ffffff;
+    --on-accent: #2440c8;
+  }
+
+  .tone-steel {
+    color-scheme: light;
+    --page: #c3cfe4;
+    --surface: #dde5f2;
+    --ink: #0b0f1e;
+    --muted: #35415f;
+    --line: #8c9cbd;
+    --accent: #2440c8;
+    --on-accent: #f4f6fd;
+  }
+
+  .tone-paper {
+    color-scheme: light;
+    --page: #eef1f7;
+    --surface: #ffffff;
+    --ink: #0b0f1e;
+    --muted: #4b566f;
+    --line: #c5cddd;
+    --accent: #c23610;
+    --on-accent: #ffffff;
+  }
+
+  .tone-hot {
+    color-scheme: light;
+    --page: #ff6a45;
+    --surface: #ff9073;
+    --ink: #0b0f1e;
+    --muted: #3b1207;
+    --line: #c4431f;
+    --accent: #0b0f1e;
+    --on-accent: #ffe9e2;
+  }
+
+  [class*="tone-"] {
+    background-color: var(--page);
+    color: var(--ink);
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-archivo);
+  --radius-ui: 10px;
+  --radius-panel: 24px;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+    background: #0b0f1e;
+  }
+
+  body {
+    @apply overflow-x-clip font-sans;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-3 outline-ink;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--page);
+  }
+
+  input[type="range"] {
+    accent-color: var(--accent);
+    @apply h-6 w-full cursor-pointer;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1400px] px-5 sm:px-8;
+  }
+
+  .display,
+  .h2 {
+    font-stretch: 116%;
+    @apply font-extrabold tracking-[-0.045em] text-balance;
+  }
+
+  .h2 {
+    font-size: clamp(2.4rem, 5.6vw, 5.25rem);
+    line-height: 1;
+  }
+
+  .h3 {
+    font-stretch: 116%;
+    font-size: clamp(1.6rem, 2.7vw, 2.5rem);
+    @apply leading-[1.02] font-extrabold tracking-[-0.035em] text-balance;
+  }
+
+  /* Sections slide over the one before, like sheets of coloured card. */
+  .sheet {
+    @apply relative -mt-10 rounded-t-[2rem] pt-20 pb-28 md:-mt-10 md:rounded-t-[2.5rem] md:pt-28 md:pb-36;
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-ink px-6 font-bold whitespace-nowrap transition-[background-color,color,scale] duration-200 hover:bg-ink hover:text-page active:scale-96 disabled:pointer-events-none disabled:opacity-45;
+  }
+
+  .btn-solid {
+    @apply bg-ink text-page hover:bg-transparent hover:text-ink;
+  }
+
+  .link {
+    @apply inline-flex items-center gap-1 font-bold underline decoration-2 underline-offset-6 hover:decoration-4;
+  }
+}
+
+.hero-name {
+  font-size: clamp(2.9rem, min(10.4vw, 19svh), 10rem);
+}
+
+/* Only stack when a whole card fits on screen, so no text gets covered. */
+@media (min-width: 768px) and (min-height: 700px) {
+  .stack-card {
+    position: sticky;
+    top: calc(6rem + var(--i) * 0.9rem);
+    min-height: min(29rem, 62svh);
+  }
+}
+
+.marquee {
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .hero-name span {
+    animation: settle 1.5s both cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero-name span:last-child {
+    animation-delay: 90ms;
+  }
+
+  .marquee {
+    animation: slide 50s linear infinite;
+  }
+
+  .marquee:hover {
+    animation-play-state: paused;
+  }
+
+  /* Artwork: parts marked .shift move when their card is hovered. */
+  .shift {
+    transition: translate 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .art-card:hover .shift {
+    translate: var(--dx, 0) var(--dy, 0);
+  }
+
+  .flow {
+    stroke-dasharray: 2 26;
+    animation: flow 1.6s linear infinite;
+  }
+
+  /* Pure CSS, so content is never hidden when scripts or support are missing. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise both cubic-bezier(0.16, 1, 0.3, 1);
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    .widen {
+      animation: widen both ease-out;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 350ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes settle {
+  0% {
+    font-stretch: 62%;
+    opacity: 0;
+  }
+  45% {
+    font-stretch: 120%;
+    opacity: 1;
+  }
+  70% {
+    font-stretch: 113%;
+  }
+  100% {
+    font-stretch: 116%;
+  }
+}
+
+@keyframes widen {
+  from {
+    font-stretch: 62%;
+  }
+}
+
+@keyframes slide {
+  to {
+    translate: -50% 0;
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 4rem;
+  }
+}
