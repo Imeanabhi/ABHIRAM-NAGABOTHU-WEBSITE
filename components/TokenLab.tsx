@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { tokenize, windowCount } from "@/lib/tokens";
 
 const SAMPLE = "The model reads a few words, guesses the next one, then slides forward and guesses again.";
@@ -14,6 +14,14 @@ export function TokenLab() {
   const start = Math.min(position, Math.max(0, windows - 1));
   const context = tokens.slice(start, start + size);
   const target = tokens[start + size];
+
+  // Screen readers hear the result once typing or sliding stops.
+  const summary = target ? `Given ${context.map((t) => t.text).join(" ")}, predict ${target.text}.` : "Not enough words yet.";
+  const [announced, setAnnounced] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setAnnounced(summary), 900);
+    return () => clearTimeout(timer);
+  }, [summary]);
 
   return (
     <div className="rounded-panel bg-surface p-5 sm:p-10">
@@ -39,6 +47,7 @@ export function TokenLab() {
             max={Math.max(0, windows - 1)}
             value={start}
             disabled={windows < 2}
+            aria-valuetext={`Window ${start + 1} of ${Math.max(1, windows)}`}
             onChange={(e) => setPosition(Number(e.target.value))}
           />
         </label>
@@ -51,7 +60,7 @@ export function TokenLab() {
           return (
             <li
               key={i}
-              className={`rounded-ui px-3 py-2 text-center transition-colors duration-200 ${
+              className={`max-w-full rounded-ui px-3 wrap-anywhere py-2 text-center transition-colors duration-200 ${
                 next ? "bg-accent text-on-accent" : inside ? "bg-ink text-page" : "bg-page"
               }`}
             >
@@ -62,7 +71,10 @@ export function TokenLab() {
         })}
       </ol>
 
-      <div className="mt-8 min-h-20 border-t border-line pt-5" aria-live="polite">
+      <div className="mt-8 min-h-20 border-t border-line pt-5 wrap-anywhere">
+        <p role="status" className="sr-only">
+          {announced}
+        </p>
         {target ? (
           <p className="max-w-[60ch] text-lg leading-relaxed">
             Given <strong>{context.map((t) => t.text).join(" ")}</strong>, the model should predict{" "}

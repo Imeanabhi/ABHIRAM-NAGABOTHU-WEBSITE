@@ -1,5 +1,6 @@
 "use client";
 
+import { IconPlayerPauseFilled, IconPlayerPlayFilled } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { buildShape, type Shape } from "@/lib/shapes";
 
@@ -65,6 +66,9 @@ function createProgram(gl: WebGL2RenderingContext) {
 export function ParticleHero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const morphTo = useRef<(index: number) => void>(() => {});
+  const setRunning = useRef<(running: boolean) => void>(() => {});
+  const [ready, setReady] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [active, setActive] = useState(0);
   const [touring, setTouring] = useState(true);
 
@@ -102,17 +106,21 @@ export function ParticleHero() {
 
     let previous = 0;
     let current = 0;
-    let started = performance.now();
+    // Seconds of motion so far. It stands still while paused or off screen.
+    let clock = 0;
+    let last = performance.now();
+    let started = 0;
+    let running = true;
     let frame = 0;
     let visible = true;
     const pointer = { x: 9, y: 9, toX: 9, toY: 9 };
 
-    const draw = (now: number) => {
+    const draw = () => {
       pointer.x += (pointer.toX - pointer.x) * 0.14;
       pointer.y += (pointer.toY - pointer.y) * 0.14;
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1f(u.uMix, still.matches ? 1 : Math.min(1, (now - started) / 1000 / MORPH_SECONDS));
-      gl.uniform1f(u.uTime, now / 1000);
+      gl.uniform1f(u.uMix, still.matches || !running ? 1 : Math.min(1, (clock - started) / MORPH_SECONDS));
+      gl.uniform1f(u.uTime, clock);
       gl.uniform1f(u.uCalm, still.matches ? 0 : 1);
       gl.uniform2f(u.uPointer, pointer.x, pointer.y);
       gl.uniform3fv(u.uColorA, SHAPES[previous].color);
@@ -120,13 +128,16 @@ export function ParticleHero() {
       gl.drawArrays(gl.POINTS, 0, count);
     };
     const loop = (now: number) => {
-      draw(now);
+      clock += (now - last) / 1000;
+      last = now;
+      draw();
       frame = requestAnimationFrame(loop);
     };
     const restart = () => {
       cancelAnimationFrame(frame);
-      draw(performance.now());
-      if (visible && !still.matches) frame = requestAnimationFrame(loop);
+      last = performance.now();
+      draw();
+      if (visible && running && !still.matches) frame = requestAnimationFrame(loop);
     };
 
     morphTo.current = (index) => {
@@ -137,7 +148,11 @@ export function ParticleHero() {
       gl.bufferData(gl.ARRAY_BUFFER, targets[index], gl.DYNAMIC_DRAW);
       previous = current;
       current = index;
-      started = performance.now();
+      started = clock;
+      restart();
+    };
+    setRunning.current = (next) => {
+      running = next;
       restart();
     };
 
@@ -155,6 +170,7 @@ export function ParticleHero() {
       gl.uniform1f(u.uScale, phone ? 0.6 : 0.68);
       gl.uniform1f(u.uDpr, dpr * (phone ? 1 : 1.25));
       restart();
+      setReady(true);
     });
     const onScreen = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -178,36 +194,58 @@ export function ParticleHero() {
       window.removeEventListener("pointermove", follow);
       still.removeEventListener("change", restart);
       morphTo.current = () => {};
+      setRunning.current = () => {};
     };
   }, []);
 
   useEffect(() => {
     morphTo.current(active);
-    if (!touring || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!touring || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setTimeout(() => setActive((active + 1) % SHAPES.length), HOLD_MS);
     return () => clearTimeout(timer);
-  }, [active, touring]);
+  }, [active, touring, paused]);
+
+  // The attribute also pauses the skills strip and artwork, see globals.css.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-paused", paused);
+    setRunning.current(!paused);
+  }, [paused]);
 
   return (
     <>
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
-      <div role="group" aria-label="Choose a shape for the particles" className="flex flex-wrap gap-x-5 lg:justify-end">
-        {SHAPES.map((shape, i) => (
-          <button
-            key={shape.id}
-            type="button"
-            aria-pressed={active === i}
-            onClick={() => {
-              setTouring(false);
-              setActive(i);
-            }}
-            className={`relative min-h-11 cursor-pointer font-bold underline-offset-8 transition-colors hover:text-ink ${
-              active === i ? "text-ink underline decoration-accent decoration-3" : "text-muted"
-            }`}
-          >
-            {shape.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-x-5 lg:justify-end">
+        <div
+          role="group"
+          aria-label="Choose a shape for the particles"
+          onFocus={() => setTouring(false)}
+          className={`flex flex-wrap gap-x-5 ${ready ? "" : "invisible"}`}
+        >
+          {SHAPES.map((shape, i) => (
+            <button
+              key={shape.id}
+              type="button"
+              aria-pressed={active === i}
+              onClick={() => {
+                setTouring(false);
+                setActive(i);
+              }}
+              className={`relative min-h-11 cursor-pointer font-bold underline-offset-8 transition-colors hover:text-ink ${
+                active === i ? "text-ink underline decoration-accent decoration-3" : "text-muted"
+              }`}
+            >
+              {shape.label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setPaused(!paused)}
+          className="relative flex min-h-11 cursor-pointer items-center gap-2 font-bold text-muted hover:text-ink motion-reduce:hidden"
+        >
+          {paused ? <IconPlayerPlayFilled aria-hidden size={16} /> : <IconPlayerPauseFilled aria-hidden size={16} />}
+          {paused ? "Play motion" : "Pause motion"}
+        </button>
       </div>
     </>
   );

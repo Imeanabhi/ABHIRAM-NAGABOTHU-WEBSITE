@@ -119,7 +119,7 @@ const drawings: Record<Art, ReactNode> = {
     <>
       <path {...line} strokeWidth={4} d="M35 20V215H375" />
       {scatter.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={9} className="shift fill-ink" style={by("0", `${Math.round((215 - 0.52 * x - y) * 0.5)}px`)} />
+        <circle key={i} cx={x} cy={y} r={9} strokeWidth={5} className="shift fill-page stroke-ink" style={by("0", `${Math.round((215 - 0.52 * x - y) * 0.5)}px`)} />
       ))}
       <path {...line} className="stroke-accent" strokeWidth={8} d="M45 200 365 40" />
     </>

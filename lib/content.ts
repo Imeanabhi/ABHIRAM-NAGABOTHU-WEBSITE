@@ -112,7 +112,7 @@ export const projects: Project[] = [
   },
   {
     name: "AI PR Architect",
-    tone: "steel",
+    tone: "navy",
     art: "diff",
     category: "AI",
     summary:
@@ -122,7 +122,7 @@ export const projects: Project[] = [
   },
   {
     name: "GPT-2 data pipeline",
-    tone: "paper",
+    tone: "steel",
     art: "tokens",
     category: "AI",
     summary:
@@ -131,7 +131,7 @@ export const projects: Project[] = [
   },
   {
     name: "Port management scheduler",
-    tone: "navy",
+    tone: "paper",
     art: "port",
     category: "Systems",
     summary:

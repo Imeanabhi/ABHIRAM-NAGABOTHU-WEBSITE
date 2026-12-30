@@ -4,6 +4,7 @@ import { Artwork } from "@/components/Artwork";
 import { ChessLab } from "@/components/ChessLab";
 import { CopyEmail } from "@/components/CopyEmail";
 import { ParticleHero } from "@/components/ParticleHero";
+import { PhoneMenu } from "@/components/PhoneMenu";
 import { Projects } from "@/components/Projects";
 import { QuantumLab } from "@/components/QuantumLab";
 import { TokenLab } from "@/components/TokenLab";
@@ -11,10 +12,10 @@ import { coursework, education, jobs, links, nirmaan, research, skills } from "@
 
 const nav = [
   { href: "#work", label: "Work" },
-  { href: "#play", label: "Demos", wide: true },
+  { href: "#play", label: "Demos" },
   { href: "#projects", label: "Projects" },
-  { href: "#research", label: "Research", wide: true },
-  { href: "#about", label: "About", wide: true },
+  { href: "#research", label: "Research" },
+  { href: "#about", label: "About" },
   { href: "#contact", label: "Contact" },
 ];
 const ribbon = skills.flatMap((s) => s.items.split(", "));
@@ -23,23 +24,24 @@ const schoolTones = ["tone-cobalt", "tone-navy", "tone-steel"];
 export default function Home() {
   return (
     <>
-      <header className="fixed inset-x-0 top-4 z-10 px-4">
+      <header className="fixed inset-x-0 top-4 z-10 px-4" style={{ viewTransitionName: "site-menu" }}>
         <nav
           aria-label="Main"
           className="tone-night mx-auto flex h-14 w-fit items-center gap-5 rounded-full border border-line px-6 sm:gap-7"
         >
-          <a href="#top" className="font-extrabold whitespace-nowrap max-[390px]:hidden">
+          <a href="#top" className="font-extrabold whitespace-nowrap">
             Abhiram N
           </a>
-          <ul className="flex gap-4 sm:gap-6">
+          <ul className="flex gap-6 max-md:hidden">
             {nav.map((item) => (
-              <li key={item.href} className={item.wide ? "max-md:hidden" : ""}>
+              <li key={item.href}>
                 <a href={item.href} className="py-3 font-semibold underline-offset-6 hover:underline">
                   {item.label}
                 </a>
               </li>
             ))}
           </ul>
+          <PhoneMenu items={nav} />
         </nav>
       </header>
 
@@ -87,7 +89,7 @@ export default function Home() {
         <section id="work" className="pt-24 pb-32 md:pt-32 md:pb-40">
           <div className="wrap">
             <h2 className="h2 widen">Work</h2>
-            <ol className="mt-12 grid gap-5 md:mt-16">
+            <ol className="mt-12 grid gap-5 md:mt-16 md:auto-rows-fr">
               {jobs.map((job, i) => (
                 <li
                   key={job.role + job.dates}
@@ -188,7 +190,10 @@ export default function Home() {
                     <p className="mt-2 font-bold">{r.dates}</p>
                     <p className="mt-5 mb-8 max-w-[55ch] text-lg leading-relaxed">{r.body}</p>
                     <a href={r.url} className="link mt-auto">
-                      Read the report <IconArrowUpRight aria-hidden size={20} />
+                      <span>
+                        Read the report<span className="sr-only"> on {r.title}</span>
+                      </span>{" "}
+                      <IconArrowUpRight aria-hidden size={20} />
                     </a>
                   </div>
                 </article>

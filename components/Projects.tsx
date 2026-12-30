@@ -27,12 +27,15 @@ export function Projects() {
             type="button"
             aria-pressed={filter === c}
             onClick={() => pick(c)}
-            className={`btn ${filter === c ? "btn-solid" : ""}`}
+            className={`btn ${filter === c ? "bg-ink text-page" : ""}`}
           >
             {c}
           </button>
         ))}
       </div>
+      <p role="status" className="sr-only">
+        {shown.length} projects shown
+      </p>
       <ul className="mt-10 grid gap-5 md:grid-cols-6">
         {shown.map((p, i) => {
           const wide = i < 2;
@@ -40,12 +43,15 @@ export function Projects() {
           // Two lead tiles, then rows of three. A leftover tile fills its row.
           const alone = last && i >= 2 && (i - 2) % 3 === 0;
           const pair = i >= 2 && (shown.length - 2) % 3 === 2 && i >= shown.length - 2;
-          const span = alone ? "md:col-span-6" : wide || pair ? "md:col-span-3" : "md:col-span-2";
+          const oddOne = last && i >= 2 && i % 2 === 0;
+          const span = `${oddOne ? "md:col-span-6" : "md:col-span-3"} ${
+            alone ? "lg:col-span-6" : wide || pair ? "lg:col-span-3" : "lg:col-span-2"
+          }`;
           return (
             <li
               key={p.name}
               style={{ viewTransitionName: `project-${projects.indexOf(p)}` }}
-              className={`art-card relative flex flex-col overflow-hidden rounded-panel bg-surface ${span}`}
+              className={`art-card relative flex flex-col overflow-hidden rounded-panel bg-surface outline-offset-4 outline-ink has-[a:focus-visible]:outline-3 ${span}`}
             >
               <div className={`tone-${p.tone}`}>
                 <Artwork art={p.art} className={alone ? "h-52 md:h-64" : wide || pair ? "h-52 md:h-80" : "h-52"} />
@@ -55,12 +61,12 @@ export function Projects() {
                 {p.repo ? (
                   <a
                     href={`${links.github}/${p.repo}`}
-                    className="group flex items-start justify-between gap-4 after:absolute after:inset-0 after:rounded-panel focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-4"
+                    className="group flex items-start justify-between gap-4 after:absolute after:inset-0 outline-none"
                   >
                     {p.name}
                     <IconArrowUpRight
                       aria-hidden
-                      className="shrink-0 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1"
+                      className="shrink-0 transition-transform duration-200 motion-safe:group-hover:translate-x-1 motion-safe:group-hover:-translate-y-1"
                     />
                   </a>
                 ) : (

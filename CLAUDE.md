@@ -24,7 +24,7 @@ node --test --test-name-pattern="stalemate" tests/chess.test.ts   # one test
   - `lib/chess.ts` with `ChessLab`: follows the rules of Abhiram's Java ChessEngine repo, plus legal-move filtering, queen promotion and a two-ply opponent. No castling or en passant, and the page says so.
   - `lib/tokens.ts` with `TokenLab`: a word-level tokenizer and sliding window. It is not GPT-2's BPE.
   - `lib/quantum.ts` with `QuantumLab`: closed-form solution of the two-level Lindblad equation. The steady state depends only on gain and loss, which is the research finding the demo exists to show.
-- `components/ParticleHero.tsx` is the hero: raw WebGL2, no 3D library. `lib/shapes.ts` builds the point clouds and the vertex shader morphs between two of them. It stops when off screen and draws one still frame under reduced motion.
+- `components/ParticleHero.tsx` is the hero: raw WebGL2, no 3D library. `lib/shapes.ts` builds the point clouds and the vertex shader morphs between two of them. It stops when off screen and draws one still frame under reduced motion. Its "Pause motion" button sets `data-paused` on `<html>`, so any new endless animation must also stop under `[data-paused]` in `app/globals.css`.
 - `components/Artwork.tsx` holds an SVG drawing for each project and research card, chosen by the `art` key in `lib/content.ts`. Round computed coordinates, or server and browser markup can differ.
 
 ## Conventions that are easy to break

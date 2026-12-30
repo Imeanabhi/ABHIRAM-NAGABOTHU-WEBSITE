@@ -90,6 +90,19 @@ async function openPage(name, width, height, scheme, reduceMotion = false) {
   return { run, capture };
 }
 
+async function pauseAndMenu() {
+  const { run } = await openPage("small-phone", 320, 640, "light");
+  const press = (label) => run(`[...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "${label}").click()`);
+  await press("Pause motion");
+  await sleep(200);
+  const state = await run(`getComputedStyle(document.querySelector(".marquee")).animationPlayState + getComputedStyle(document.querySelector(".flow")).animationPlayState`);
+  expect(state === "pausedpaused", `motion: still running after Pause motion (${state})`);
+  await press("Menu");
+  await sleep(200);
+  const links = await run(`[...document.querySelectorAll("#phone-menu a")].filter((a) => a.offsetParent).length`);
+  expect(links === 6, `menu: ${links} links visible on a phone, expected 6`);
+}
+
 const layout = async (...args) => (await openPage(...args)).capture();
 
 async function demos() {
@@ -104,6 +117,7 @@ async function demos() {
   const slider = (label) => `[...document.querySelectorAll("label")].find((l) => l.textContent.startsWith("${label}")).querySelector("input")`;
 
   const covered = await run(`[...document.querySelectorAll("#top > section:first-child :is(a, button)")].filter((el) => {
+    if (!el.offsetParent) return false;
     const b = el.getBoundingClientRect();
     return !el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
   }).map((el) => el.textContent.trim()).join(", ")`);
@@ -122,8 +136,22 @@ async function demos() {
   await click('[aria-label^="e4,"]');
   await sleep(2500);
   const turn = await run(`document.querySelector("[role=status]").textContent`);
-  expect(turn?.startsWith("Your move"), `chess: black didn't reply, status is "${turn}"`);
+  expect(/^Black's .+ Your move\.$/.test(turn), `chess: black didn't reply, status is "${turn}"`);
 
+  const stops = await run(`document.querySelectorAll('#play [role=group] button[tabindex="0"]').length`);
+  expect(stops === 1, `chess: the board has ${stops} tab stops, expected 1`);
+  const reached = await run(`(() => {
+    const board = document.querySelector("#play [role=group]");
+    board.querySelector('[tabindex="0"]').focus();
+    board.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    return document.activeElement.ariaLabel;
+  })()`);
+  expect(reached?.startsWith("a"), `chess: Home went to "${reached}"`);
+
+  await fill(slider("Your text"), "x".repeat(160));
+  await sleep(150);
+  const burst = await run(`[...document.querySelectorAll("#play li")].some((li) => li.getBoundingClientRect().right > innerWidth)`);
+  expect(!burst, "tokens: a long word runs off the screen");
   await fill(slider("Your text"), "I like very small models");
   await sleep(150);
   const example = await run(`document.querySelector("#play p[class*=max-w] .text-accent")?.textContent`);
@@ -159,7 +187,7 @@ try {
   await Promise.all([
     layout("desktop", 1440, 900, "light"),
     layout("mobile", 375, 812, "light"),
-    openPage("small-phone", 320, 640, "dark"),
+    pauseAndMenu(),
     openPage("tablet", 820, 1100, "light"),
     demos(),
   ]);

@@ -3,8 +3,10 @@
 import { IconCheck, IconCopy } from "@tabler/icons-react";
 import { useState } from "react";
 
+const LABELS = { idle: "Copy email", copied: "Copied", failed: "Couldn't copy" };
+
 export function CopyEmail({ email }: { email: string }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const [state, setState] = useState<keyof typeof LABELS>("idle");
 
   async function copy() {
     try {
@@ -17,9 +19,14 @@ export function CopyEmail({ email }: { email: string }) {
   }
 
   return (
-    <button type="button" onClick={copy} className="btn" aria-live="polite">
-      {state === "copied" ? <IconCheck aria-hidden size={20} /> : <IconCopy aria-hidden size={20} />}
-      {state === "copied" ? "Copied" : state === "failed" ? "Couldn't copy" : "Copy email"}
-    </button>
+    <>
+      <button type="button" onClick={copy} className="btn min-w-44">
+        {state === "copied" ? <IconCheck aria-hidden size={20} /> : <IconCopy aria-hidden size={20} />}
+        {LABELS[state]}
+      </button>
+      <span role="status" className="sr-only">
+        {state === "idle" ? "" : LABELS[state]}
+      </span>
+    </>
   );
 }

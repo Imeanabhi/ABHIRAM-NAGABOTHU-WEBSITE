@@ -6,7 +6,7 @@ import { evolve, sampleAt, steadyEnergy, type Rates, type Sample } from "@/lib/q
 const DURATION = 6;
 const W = 640;
 const H = 210;
-const PAD = { left: 44, right: 8, top: 10, bottom: 30 };
+const PAD = { left: 52, right: 8, top: 10, bottom: 30 };
 const OTHER_STARTS = [0, 0.2, 0.4, 0.6, 0.8, 1];
 
 const x = (t: number) => PAD.left + (t / DURATION) * (W - PAD.left - PAD.right);
@@ -50,23 +50,23 @@ function Chart({ title, measure, start, rates, time, onTime }: ChartProps) {
         className="mt-2 w-full touch-pan-y"
         onPointerMove={track}
         onPointerDown={track}
-        onPointerLeave={() => onTime(null)}
+        onPointerLeave={(event) => event.pointerType === "mouse" && onTime(null)}
       >
         {[0, 0.5, 1].map((v) => (
           <g key={v}>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="stroke-line" />
-            <text x={PAD.left - 8} y={y(v) + 4} textAnchor="end" className="fill-muted text-[22px] sm:text-[13px]">
+            <text x={PAD.left - 8} y={y(v) + 4} textAnchor="end" className="fill-muted text-[26px] sm:text-[13px]">
               {v}
             </text>
           </g>
         ))}
         {[0, 2, 4, 6].map((t) => (
-          <text key={t} x={x(t)} y={H - 6} textAnchor={t === 6 ? "end" : "middle"} className="fill-muted text-[22px] sm:text-[13px]">
+          <text key={t} x={x(t)} y={H - 6} textAnchor={t === 6 ? "end" : "middle"} className="fill-muted text-[26px] sm:text-[13px]">
             {t}
           </text>
         ))}
         {OTHER_STARTS.map((s) => (
-          <path key={s} d={path(evolve(s, rates, DURATION), measure)} fill="none" className="stroke-muted/50" strokeWidth={1.5} />
+          <path key={s} d={path(evolve(s, rates, DURATION), measure)} fill="none" className="stroke-muted/70" strokeWidth={1.5} />
         ))}
         <path
           d={path(evolve(start, rates, DURATION), measure)}
@@ -126,6 +126,17 @@ export function QuantumLab() {
         </p>
       </div>
       <div className="grid gap-6">
+        <label className="grid gap-1 font-semibold">
+          <span>Read the charts at time {(time ?? DURATION).toFixed(1)}</span>
+          <input
+            type="range"
+            min={0}
+            max={DURATION}
+            step={0.1}
+            value={time ?? DURATION}
+            onChange={(e) => setTime(Number(e.target.value))}
+          />
+        </label>
         <Chart title="Energy" measure="energy" {...shared} />
         <Chart title="Von Neumann entropy" measure="entropy" {...shared} />
         <p className="text-sm text-muted">
